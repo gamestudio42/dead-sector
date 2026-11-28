@@ -8,7 +8,7 @@
     <meta name="description" content="Tática em tempo real pausável num surto zumbi." />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
-    <script type="module" crossorigin src="./assets/index-CNxsT3OJ.js"></script>
+    <script type="module" crossorigin src="./assets/index-CCYRY78r.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-cwR9Xcc8.css">
   </head>
   <body>
@@ -19,18 +19,6 @@
         <div class="small" data-boot>Gerando o mundo…</div>
       </div>
     </div>
-    <script>
-      window.setTimeout(function () {
-        if (window.__PHASER_GAME__ || navigator.onLine) return;
-        var el = document.querySelector('[data-boot]');
-        if (el)
-          el.textContent = 'Sem ligação. Abra o jogo online uma vez para o guardar neste aparelho.';
-      }, 4000);
-    </script>
-    <script
-      data-goatcounter="https://gamestudio42.goatcounter.com/count"
-      async
-      src="//gc.zgo.at/count.js"
-    ></script>
+    <script src="./boot-offline.js"></script>
   </body>
 </html>

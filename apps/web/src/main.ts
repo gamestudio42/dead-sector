@@ -11,6 +11,7 @@ import { desktop } from './ui/desktop';
 import { mountRotateHint } from './ui/RotateHint';
 import { applyContrast } from './ui/SaveStore';
 import { Playtest } from './telemetry/Playtest';
+import { mountPageCounter } from './telemetry/pageCounter';
 import './ui/i18n';
 
 applyContrast();
@@ -45,6 +46,7 @@ function boot(): void {
 
 boot();
 mountRotateHint();
+mountPageCounter(!!desktop);
 
 // Installed web app: cache the static bundle for offline play (production builds only). The desktop
 // shell already serves its own files, and a worker there could only serve stale ones.

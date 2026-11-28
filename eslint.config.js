@@ -46,6 +46,13 @@ export default tseslint.config(
     },
   },
   {
+    // classic page script loaded before the bundle
+    files: ['apps/web/public/boot-offline.js'],
+    languageOptions: {
+      globals: { window: 'readonly', navigator: 'readonly', document: 'readonly' },
+    },
+  },
+  {
     files: ['scripts/**/*.mjs', 'apps/desktop/scripts/**/*.mjs', 'tools/**/*.mjs'],
     languageOptions: { globals: { URL: 'readonly', console: 'readonly', process: 'readonly' } },
   },

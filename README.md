@@ -163,6 +163,12 @@ read state. See the [project status](docs/STATUS.md), [architecture](docs/archit
 [decisions](docs/decisions/), [balance report](docs/testing/balance.md), [asset register](ASSETS.md),
 [tasks](TASKS.md) and the [rules for agents](AGENTS.md).
 
+## Privacy
+
+The website at gamestudio42.github.io counts page views with [GoatCounter](https://www.goatcounter.com/): no
+cookies and no personal data. The desktop app, local builds and the tests do not load it. The playtest log
+(`?playtest=1`) never leaves the browser unless a tester exports it.
+
 ## Licence
 
 Dead Sector is free software under the GNU Affero General Public License, version 3 or any later

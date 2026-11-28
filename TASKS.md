@@ -29,6 +29,11 @@
 
 ## DONE
 
+- Snap CI fixed: since PRs #33 and #34 the desktop smoke test failed on the CSP (an inline boot script and the
+  GoatCounter script in `index.html`). The offline boot message is now `public/boot-offline.js`, the page counter
+  loads from the bundle only over https and outside the desktop, and a test forbids inline or outside scripts.
+- Touch and offline play on phones and tablets (ADR 0030), and a GoatCounter page-view counter on the website.
+
 - Snap Store: `dead-sector` is published by Game Studio 42 at `snapcraft.io/dead-sector`, on `latest/edge`.
 
 - Rounder bodies: torsos, hips, vests and bags are subdivided blocks, and torsos narrow from the shoulders to the waist

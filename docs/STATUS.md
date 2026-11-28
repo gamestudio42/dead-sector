@@ -124,10 +124,15 @@ overview is the [README](../README.md); open work is tracked in [TASKS.md](../TA
   interface counters and campaign days; nothing is sent, the tester exports a JSON file and
   `tools/playtest/report.mjs` merges them into a Markdown report. Protocol, hypotheses and questionnaire in
   [`testing/playtest.md`](testing/playtest.md) (ADR 0017). No human round has been run yet.
+- **Touch and offline** (ADR 0030): tap, drag, pinch and long-press orders on phones and tablets, menus that scroll
+  on a small screen, a rotate hint, and a service worker that precaches the whole build so an offline reload starts.
+- **Page views**: the website counts page views with GoatCounter (no cookies). It loads only over https and never in
+  the desktop app, whose Content-Security-Policy allows only the app's own scripts; `index.html` holds no inline or
+  outside scripts, and a test keeps it that way.
 
 ## Verification evidence
 
-- `pnpm check`: typecheck ✓, ESLint ✓, production build ✓, Vitest **220/220** ✓ (plus the opt-in balance and economy reports).
+- `pnpm check`: typecheck ✓, ESLint ✓, production build ✓, Vitest **229/229** ✓ (plus the opt-in balance and economy reports).
 - `pnpm e2e`: **22/22** Playwright ✓ (in CI, which now gates publishing) — critical flow to a graded debriefing, stealth run, save/load, HUD + minimap fit
   at 1280×720 and 1920×1080, options, controls, every mission's map and texts, a scavenging run, the campaign flow with carry-over, the campaign siege, campaign deployment and recruits, campaign difficulty and upgrades, and the
   installable app (manifest, offline start after the first visit, credits with version); no console errors. The suite

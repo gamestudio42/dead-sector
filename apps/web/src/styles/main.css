@@ -12,6 +12,11 @@
   --ok: #7fbf6a;
   --warn: #e3b341;
   --hud-scale: 1;
+  /* Minimap canvas edge. The left HUD column reserves this height at the bottom so the
+     objectives never slide underneath the bottom-left minimap. */
+  --minimap-canvas: calc(180px * var(--hud-scale));
+  /* Minimap panel height minus its canvas: padding, borders and the MAP header line. */
+  --minimap-chrome: 32px;
   font-family: 'Segoe UI', 'Noto Sans', system-ui, sans-serif;
 }
 * {
@@ -314,10 +319,16 @@ table.stats th {
   position: absolute;
   top: 8px;
   left: 8px;
+  /* Stop above the bottom-left minimap instead of running underneath it. */
+  bottom: calc(8px + var(--minimap-canvas) + var(--minimap-chrome) + 6px);
   width: calc(222px * var(--hud-scale));
   display: flex;
   flex-direction: column;
   gap: 6px;
+  overflow-y: auto;
+}
+.left > :first-child {
+  flex: 0 0 auto;
 }
 .left > div:first-child {
   display: flex;
@@ -368,6 +379,9 @@ table.stats th {
 }
 .objectives {
   padding: 7px 10px;
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
 }
 .objectives li {
   list-style: none;
@@ -401,8 +415,8 @@ table.stats th {
 }
 .minimap canvas {
   display: block;
-  width: calc(180px * var(--hud-scale));
-  height: calc(180px * var(--hud-scale));
+  width: var(--minimap-canvas);
+  height: var(--minimap-canvas);
   image-rendering: pixelated;
   border-radius: 3px;
   cursor: crosshair;
@@ -1893,6 +1907,7 @@ button.sector .fx-icon {
     top: calc(68px + var(--chrome-top, 0px));
     left: 4px;
     right: 4px;
+    bottom: auto;
     width: auto;
     max-height: 22vh;
     overflow: auto;
@@ -1925,9 +1940,8 @@ button.sector .fx-icon {
     left: auto;
     right: 6px;
   }
-  .minimap canvas {
-    width: 72px;
-    height: 72px;
+  :root {
+    --minimap-canvas: 72px;
   }
   .bottom-wrap {
     max-width: calc(100% - 8px);
@@ -1954,12 +1968,13 @@ button.sector .fx-icon {
   .hud .left,
   .hud .right {
     top: 4px;
-    max-height: calc(100vh - 12px);
     overflow: auto;
   }
-  .minimap canvas {
-    width: 96px;
-    height: 96px;
+  .hud .right {
+    max-height: calc(100vh - 12px);
+  }
+  :root {
+    --minimap-canvas: 96px;
   }
   .bottom-wrap {
     max-width: 46vw;

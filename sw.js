@@ -2,15 +2,15 @@
 // file in the bundle, so a later visit with no network still boots. Navigation falls back to the
 // shell. A script or image is never answered with that HTML: doing so left the page stuck on
 // "Gerando o mundo…" because the module failed to parse.
-const CACHE = 'dead-sector-5d35443076';
+const CACHE = 'dead-sector-8d9f19b390';
 const PRECACHE = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icon.svg',
   "./.nojekyll",
-  "./assets/index-CCYRY78r.js",
-  "./assets/index-cwR9Xcc8.css",
+  "./assets/index-BGZdAI2C.css",
+  "./assets/index-C2R-NUMj.js",
   "./boot-offline.js",
   "./fx/beacon_pulse.png",
   "./fx/bite.png",

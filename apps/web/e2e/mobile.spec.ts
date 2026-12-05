@@ -60,6 +60,48 @@ test('phone landscape: the last mission can be scrolled into view', async ({ pag
   expect(await covered(page, 'pick-feira-fantasma')).toBe(false);
 });
 
+test('phone landscape: objectives never sit under the minimap', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto('/?lang=pt-BR');
+  await page.getByTestId('btn-new-mission').click();
+  await page.getByTestId('pick-a-ultima-farmacia').click();
+  await page.getByTestId('btn-deploy').click();
+  await expect(page.getByTestId('objectives')).toBeVisible();
+
+  // The minimap is pinned to the bottom-left corner, where the left HUD column also grows.
+  // Any intersection hides objective text behind an opaque panel.
+  for (const size of [
+    { width: 844, height: 390 },
+    { width: 844, height: 430 },
+    { width: 844, height: 470 },
+    { width: 915, height: 412 },
+  ]) {
+    await page.setViewportSize(size);
+    const overlap = await page.evaluate(() => {
+      const panel = document.querySelector('[data-panel=objectives]')!.getBoundingClientRect();
+      const slot = document.querySelector('.minimap-slot')!.getBoundingClientRect();
+      const x = Math.min(panel.right, slot.right) - Math.max(panel.left, slot.left);
+      const y = Math.min(panel.bottom, slot.bottom) - Math.max(panel.top, slot.top);
+      return x > 1 && y > 1 ? Math.round(x) * Math.round(y) : 0;
+    });
+    expect(overlap, `objectives/minimap overlap at ${size.width}x${size.height}`).toBe(0);
+  }
+
+  // Every objective stays reachable: after scrolling the list to the end, the last entry
+  // must be the topmost element at its own centre point.
+  await page.setViewportSize({ width: 844, height: 390 });
+  const lastObjectiveVisible = await page.evaluate(() => {
+    const list = document.querySelector('[data-testid=objectives]')!.parentElement!;
+    list.scrollTop = list.scrollHeight;
+    const items = document.querySelectorAll('[data-testid=objectives] li');
+    const li = items[items.length - 1] as HTMLElement;
+    const r = li.getBoundingClientRect();
+    const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return !!top && (top === li || li.contains(top) || top.contains(li));
+  });
+  expect(lastObjectiveVisible).toBe(true);
+});
+
 test('tablet: sector label stays inside the map and actions are 44px', async ({ page }) => {
   await page.setViewportSize({ width: 820, height: 1180 });
   await page.goto('/?lang=pt-BR');

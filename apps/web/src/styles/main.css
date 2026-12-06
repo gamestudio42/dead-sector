@@ -529,6 +529,11 @@ table.stats th {
   flex-wrap: wrap;
   justify-content: center;
 }
+/* The strip scrolls on narrow screens: fade the edge so the cut-off card reads as "more to the right". */
+.units-overflow .bottom {
+  mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent 100%);
+}
 .unit {
   width: calc(172px * var(--hud-scale));
   padding: 5px 7px 6px;
@@ -1952,10 +1957,13 @@ button.sector .fx-icon {
     overflow-x: auto;
     max-width: 100%;
     justify-content: flex-start;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
   }
   .unit {
     width: 148px;
     flex: none;
+    scroll-snap-align: start;
   }
   .tip-card {
     left: 4px;

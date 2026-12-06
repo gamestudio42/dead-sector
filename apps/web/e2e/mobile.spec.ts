@@ -102,6 +102,51 @@ test('phone landscape: objectives never sit under the minimap', async ({ page })
   expect(lastObjectiveVisible).toBe(true);
 });
 
+test('phone portrait: the unit strip shows it can scroll and snaps card by card', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/?lang=pt-BR');
+  await page.getByTestId('btn-new-mission').click();
+  await page.getByTestId('pick-a-ultima-farmacia').click();
+  await page.getByTestId('btn-deploy').click();
+  await page.getByTestId('tip-ok').click().catch(() => {});
+  const strip = page.getByTestId('units');
+  await expect(strip).toBeVisible();
+
+  const before = await strip.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    const last = el.lastElementChild!.getBoundingClientRect();
+    return {
+      scrollable: el.scrollWidth > el.clientWidth + 2,
+      snap: getComputedStyle(el).scrollSnapType,
+      edgeHint: (el.parentElement as HTMLElement).classList.contains('units-overflow'),
+      lastFullyInside: last.right <= box.right + 1,
+    };
+  });
+  // Four cards do not fit in a 390px portrait viewport, so the strip must advertise it
+  // and snap per card instead of resting half-way through one.
+  expect(before.scrollable).toBe(true);
+  expect(before.snap).toContain('x');
+  expect(before.edgeHint).toBe(true);
+  expect(before.lastFullyInside).toBe(false);
+
+  await strip.evaluate((el) => {
+    el.scrollLeft = el.scrollWidth;
+  });
+
+  await expect
+    .poll(() =>
+      strip.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        const last = el.lastElementChild!.getBoundingClientRect();
+        return {
+          edgeHint: (el.parentElement as HTMLElement).classList.contains('units-overflow'),
+          lastFullyInside: last.right <= box.right + 1,
+        };
+      }),
+    )
+    .toEqual({ edgeHint: false, lastFullyInside: true });
+});
+
 test('tablet: sector label stays inside the map and actions are 44px', async ({ page }) => {
   await page.setViewportSize({ width: 820, height: 1180 });
   await page.goto('/?lang=pt-BR');

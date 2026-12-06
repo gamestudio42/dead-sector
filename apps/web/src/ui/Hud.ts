@@ -99,10 +99,20 @@ export class Hud {
   private stopLocale: (() => void) | null = null;
 
   /** Writes markup only when it changed, avoiding DOM churn (and detached-element races). */
-  private setHtml(el: HTMLElement | undefined, html: string): void {
-    if (!el || this.htmlCache.get(el) === html) return;
+  private setHtml(el: HTMLElement | undefined, html: string): boolean {
+    if (!el || this.htmlCache.get(el) === html) return false;
     this.htmlCache.set(el, html);
     el.innerHTML = resolveSync(html);
+    return true;
+  }
+
+  /** The unit strip scrolls sideways on narrow screens; CSS needs to know there is more to see. */
+  private syncUnitsOverflow(): void {
+    const strip = this.els['units'];
+    const wrap = strip?.parentElement;
+    if (!strip || !wrap) return;
+    const hidden = strip.scrollWidth - strip.clientWidth - strip.scrollLeft;
+    wrap.classList.toggle('units-overflow', hidden > 2);
   }
 
   constructor(
@@ -173,6 +183,8 @@ export class Hud {
       this.root
         .querySelector(`[data-panel=${key}]`)
         ?.classList.toggle('collapsed', !PANEL_FLAGS[key].get());
+    this.els['units']?.addEventListener('scroll', () => this.syncUnitsOverflow(), { passive: true });
+    window.addEventListener('resize', () => this.syncUnitsOverflow());
     this.root.addEventListener('click', (ev) => {
       const tipBtn = (ev.target as HTMLElement).closest<HTMLElement>('[data-tip]');
       if (tipBtn) {
@@ -786,7 +798,7 @@ export class Hud {
         })
         .join(''),
     );
-    this.setHtml(
+    const unitsChanged = this.setHtml(
       els['units'],
       sel
         ? sel.memberIds
@@ -796,6 +808,8 @@ export class Hud {
             .join('')
         : '',
     );
+    // Only re-measure when the strip content changed: it forces a layout read.
+    if (unitsChanged) this.syncUnitsOverflow();
     this.setHtml(els['log'], this.logItems.join(''));
     // explain autonomous behaviour of the selected squad
     let ctx = this.context;
